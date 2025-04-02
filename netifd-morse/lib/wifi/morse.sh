@@ -172,6 +172,9 @@ EOF
 			morse,ekh01-mf15457)
 				bcf=bcf_mf15457_v2.bin
 			;;
+			wulunetworks,wlnw1)
+				bcf=bcf_fgm100mabmd.bin
+			;;
 
 		esac
 
