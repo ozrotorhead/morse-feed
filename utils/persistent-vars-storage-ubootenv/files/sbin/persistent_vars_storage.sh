@@ -44,6 +44,7 @@ show_factory_data()
 	local mm_region
 
 	case "$(cat /tmp/sysinfo/board_name)" in
+		wulunetworks,wlnw1 |\
 		morse,artini)
 			case "$1" in
 				device_password)
