@@ -149,6 +149,9 @@ EOF
 				morse,ekh01-01)
 					bcf=bcf_mf15457.bin
 				;;
+				wulunetworks,wlnw1)
+					bcf=bcf_wlnw_ap1.bin
+				;;
 				*)
 					if [[ $path  = *usb* ]]; then
 						bcf=bcf_mf15457.bin
