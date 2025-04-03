@@ -61,16 +61,31 @@ _change_device_defaults() {
 					echo "uci-default-morse-wireless: setting $config to $mm_region on $channel" > /dev/kmsg
 					uci batch <<- END
 						delete wireless.$config.disabled
-						set wireless.$config.country='$mm_region' 
-						set wireless.$config.channel='$channel' 
+						set wireless.$config.country='$mm_region'
+						set wireless.$config.channel='$channel'
 					END
 				fi
 
 				uci batch <<- END
 					set wireless.default_$config.ssid='$default_ssid'
-					set wireless.default_$config.mesh_id='$default_ssid'
-					set wireless.default_$config.key='$default_wifi_key'
+					set wireless.default_$config.mesh_id='WuLuMesh'
+					set wireless.default_$config.key='12345678'
 					set wireless.default_$config.encryption='sae'
+					set wireless.default_$config.mode='mesh'
+					set wireless.default_$config.network='ahwlan'
+					set wireless.default_$config.beacon_int='1000'
+				END
+
+				uci batch <<- END
+					set wireless.meshap_$config='wifi-iface'
+					set wireless.meshap_$config.disabled='0'
+					set wireless.meshap_$config.ssid='$default_ssid'
+					set wireless.meshap_$config.device='$config'
+					set wireless.meshap_$config.key='$default_wifi_key'
+					set wireless.meshap_$config.encryption='sae'
+					set wireless.meshap_$config.mode='ap'
+					set wireless.meshap_$config.network='ahwlan'
+					set wireless.meshap_$config.wds='1'
 				END
 		fi
 	else
@@ -95,3 +110,24 @@ _change_device_defaults() {
 
 config_load wireless
 config_foreach _change_device_defaults wifi-device
+
+uci add_list dhcp.lan.dhcp_option='3'
+uci add_list dhcp.lan.dhcp_option='6'
+
+uci add_list umdns.@umdns[0].network='ahwlan'
+
+uci set network.ahwlan='interface'
+uci set network.ahwlan.proto='dhcp'
+uci set network.ahwlan.device='br-ahwlan'
+
+uci add network device
+uci set network.@device[-1].name='br-ahwlan'
+uci set network.@device[-1].type='bridge'
+
+uci set firewall.@forwarding[0].enabled='0'
+uci set firewall.ahwlan=zone
+uci set firewall.ahwlan.name='ahwlan'
+uci set firewall.ahwlan.network='ahwlan'
+uci set firewall.ahwlan.input='ACCEPT'
+uci set firewall.ahwlan.output='ACCEPT'
+uci set firewall.ahwlan.forward='ACCEPT'
