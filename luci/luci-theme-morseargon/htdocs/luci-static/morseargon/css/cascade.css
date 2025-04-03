@@ -21,10 +21,10 @@
 
 :root {
   --icon-font: icons;
-  --primary-color-high: #901ece;
-  --primary-color-medium: #7719aa;
-  --primary-color-low: #571c76;
-  --primary: #571c76;
+  --primary-color-high: #00cc99;
+  --primary-color-medium: #00ac95;
+  --primary-color-low: #008c91;
+  --primary: #008c91;
   --box-shadow: #e0e2e4;
   --box-shadow-highlight: #a0a2a4;
   --header-bg: black;
@@ -46,7 +46,7 @@
   --orange: #fb6340;
   --yellow: #ffd600;
   --green: #2dce89;
-  --teal: #11cdef;
+  --teal: #008c91;
   --cyan: #2bffc6;
   --white: #fff;
   --gray: #8898aa;
