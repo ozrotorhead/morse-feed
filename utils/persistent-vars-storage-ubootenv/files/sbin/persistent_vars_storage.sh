@@ -35,8 +35,9 @@ show_raw_partition_data()
 {
 	local partition="$1" skip="$2" count="$3"
 
-	# Running this through shell/echo strips the nulls and puts a newline in (consistent with fw_printenv)
-	echo "$(dd if="$(find_mtd_partition "$partition")" bs=1  skip=$(($skip)) count="$count" 2> /dev/null)"
+	# Running this through shell/echo puts a newline in (consistent with fw_printenv). Note we aren't using character classes here
+	# as it requires a busybox configuration to be set. Which we probably can't guarantee.
+	echo "$(dd if="$(find_mtd_partition "$partition")" bs=1  skip=$(($skip)) count="$count" 2> /dev/null | tr -cd '[\x20-\x7e]')"
 }
 
 show_factory_data()
