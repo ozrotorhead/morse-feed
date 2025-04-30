@@ -40,7 +40,7 @@ else
 	esac
 fi
 
-ucidef_set_hostname "$(echo "$prefix-$suffix" | tr -c -d 'A-Za-z0-9_-')"
+ucidef_set_hostname "$(echo "$prefix-$suffix" | tr A-Z a-z | tr -c -d 'A-Za-z0-9_-')"
 
 board_config_flush
 
