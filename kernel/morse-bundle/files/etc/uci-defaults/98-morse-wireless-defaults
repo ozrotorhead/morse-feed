@@ -143,26 +143,34 @@ config_load wireless
 wait_for_morse_device
 config_foreach _change_device_defaults wifi-device
 
-uci add_list umdns.@umdns[0].network='ahwlan'
+# Do not change or add if network already exists
+if ! uci -q get network.ahwlan > /dev/null; then
+	uci batch <<- END
+		set network.ahwlan='interface'
+		set network.ahwlan.proto='dhcp'
+		set network.ahwlan.device='br-ahwlan'
+		add network device
+		set network.@device[-1].name='br-ahwlan'
+		set network.@device[-1].type='bridge'
+		add_list umdns.@umdns[0].network='ahwlan'
+	END
+fi
 
-uci set network.ahwlan='interface'
-uci set network.ahwlan.proto='dhcp'
-uci set network.ahwlan.device='br-ahwlan'
+# Do not change or add if firewall rule already exists
+if ! uci -q get firewall.ahwlan > /dev/null; then
+	uci batch <<- END
+		set firewall.@forwarding[0].enabled='0'
+		set firewall.ahwlan=zone
+		set firewall.ahwlan.name='ahwlan'
+		set firewall.ahwlan.network='ahwlan'
+		set firewall.ahwlan.input='ACCEPT'
+		set firewall.ahwlan.output='ACCEPT'
+		set firewall.ahwlan.forward='ACCEPT'
 
-uci add network device
-uci set network.@device[-1].name='br-ahwlan'
-uci set network.@device[-1].type='bridge'
-
-uci set firewall.@forwarding[0].enabled='0'
-uci set firewall.ahwlan=zone
-uci set firewall.ahwlan.name='ahwlan'
-uci set firewall.ahwlan.network='ahwlan'
-uci set firewall.ahwlan.input='ACCEPT'
-uci set firewall.ahwlan.output='ACCEPT'
-uci set firewall.ahwlan.forward='ACCEPT'
-
-uci add firewall forwarding
-uci set firewall.@forwarding[-1].src='lan'
-uci set firewall.@forwarding[-1].dest='ahwlan'
-uci set firewall.ahwlan.mtu_fix='1'
-uci set firewall.ahwlan.masq='1'
+		add firewall forwarding
+		set firewall.@forwarding[-1].src='lan'
+		set firewall.@forwarding[-1].dest='ahwlan'
+		set firewall.ahwlan.mtu_fix='1'
+		set firewall.ahwlan.masq='1'
+	END
+fi
